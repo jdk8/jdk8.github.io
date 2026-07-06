@@ -414,6 +414,12 @@ finishRefresh();
 afterRefresh(context, applicationArguments);
 ```
 
+**SpringBoot如何处理循环依赖**
+
+从2.6开始，默认已经禁止循环依赖，如果要打开，Lazy注解可以解决这个问题。
+
+之前版本的springboot是通过三级缓存来解决这个问题，就是将提前暴露的Bean（A）初始化，放入缓存，然后注入到Bean（B）中，再执行Bean B的初始化，再将B注入到A中。
+
 ## Springboot事件监听
 
 监听Springboot应用事件
