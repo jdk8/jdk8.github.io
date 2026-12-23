@@ -42,10 +42,31 @@ WatermarkStrategy
 
 ## 窗口
 
-* **滚动窗口（Tumbling）**：固定大小、不重叠。
-* **滑动窗口（Sliding）**：固定大小、按步长滑动，可重叠。
-* **会话窗口（Session）**：按不活跃间隔（gap）切分。
-* **全局窗口（Global）**：需要自定义Trigger。
+![Flink窗口对比](flink_window.svg)
+
+| 窗口 | 大小 | 是否重叠 | 触发时机 | 典型场景 |
+|---|---|---|---|---|
+| 滚动窗口 Tumbling | 固定 | 不重叠 | 到达窗口结束时间 | 每分钟成交量、每小时PV |
+| 滑动窗口 Sliding | 固定 | 重叠 | 每滑动一个步长触发一次 | 每1分钟统计最近5分钟均价 |
+| 会话窗口 Session | 不固定 | 不重叠 | 超过gap没有新数据 | 用户访问会话、连续交易行为 |
+| 全局窗口 Global | 无限 | — | 默认不触发，靠自定义Trigger | 每攒够N条计算一次 |
+
+* **滚动窗口（Tumbling）**：固定大小、首尾相接、不重叠，每条数据只属于一个窗口，适合按固定周期出报表。
+* **滑动窗口（Sliding）**：固定大小、按步长滑动，窗口互相重叠，一条数据属于`size/slide`个窗口，计算量和状态量都比滚动窗口大。滚动窗口就是`slide = size`的滑动窗口。
+* **会话窗口（Session）**：按不活跃间隔（gap）切分，两条数据间隔小于gap就归入同一个会话，窗口长度不固定。实现上每条数据先生成一个小窗口，再把相邻的窗口合并。
+* **全局窗口（Global）**：同一个key的所有数据进入一个永不结束的窗口，默认永不触发，必须自定义Trigger，否则状态会一直增长。`countWindow`就是基于全局窗口实现的。
+
+```java
+// 滚动窗口
+.window(TumblingEventTimeWindows.of(Time.minutes(4)))
+// 滑动窗口
+.window(SlidingEventTimeWindows.of(Time.minutes(4), Time.minutes(2)))
+// 会话窗口
+.window(EventTimeSessionWindows.withGap(Time.minutes(2)))
+// 全局窗口：每3条触发一次，等价于countWindow(3)
+.window(GlobalWindows.create())
+.trigger(PurgingTrigger.of(CountTrigger.of(3)))
+```
 
 窗口函数：`ReduceFunction`/`AggregateFunction`是增量聚合，内存占用小；`ProcessWindowFunction`会缓存窗口内全部数据，但可以拿到窗口上下文，两者可以组合使用。
 

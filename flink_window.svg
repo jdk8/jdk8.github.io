@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 830" width="960" height="830" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="axisArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-10%" width="110%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <style>
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .h { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .d { font-size: 13px; font-weight: 400; fill: #64748b; }
+      .lbl { font-size: 13px; fill: #64748b; }
+      .bar { font-size: 13px; font-weight: 600; fill: #0f172a; }
+      .tick { font-size: 12px; fill: #94a3b8; }
+      .note { font-size: 12px; font-weight: 600; fill: #047857; }
+      .trig { font-size: 12px; font-weight: 600; fill: #dc2626; }
+    </style>
+
+    <!-- time axis: t minutes -> x = 180 + 55t -->
+    <g id="axis">
+      <line x1="170" y1="0" x2="912" y2="0" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#axisArrow)"/>
+      <g stroke="#94a3b8" stroke-width="1.5">
+        <line x1="180" y1="-4" x2="180" y2="4"/><line x1="290" y1="-4" x2="290" y2="4"/>
+        <line x1="400" y1="-4" x2="400" y2="4"/><line x1="510" y1="-4" x2="510" y2="4"/>
+        <line x1="620" y1="-4" x2="620" y2="4"/><line x1="730" y1="-4" x2="730" y2="4"/>
+        <line x1="840" y1="-4" x2="840" y2="4"/>
+      </g>
+      <g text-anchor="middle" class="tick">
+        <text x="180" y="22">0</text><text x="290" y="22">2</text><text x="400" y="22">4</text>
+        <text x="510" y="22">6</text><text x="620" y="22">8</text><text x="730" y="22">10</text>
+        <text x="840" y="22">12</text>
+      </g>
+      <text x="912" y="22" text-anchor="end" class="tick">分钟</text>
+    </g>
+
+    <!-- the same 10 events in every panel: 0.5 1.2 1.8 2.6 5.0 5.5 6.1 9.4 10.0 10.7 -->
+    <g id="events" fill="#0f172a" stroke="#ffffff" stroke-width="2">
+      <circle cx="207.5" cy="0" r="6"/><circle cx="246" cy="0" r="6"/>
+      <circle cx="279" cy="0" r="6"/><circle cx="323" cy="0" r="6"/>
+      <circle cx="455" cy="0" r="6"/><circle cx="482.5" cy="0" r="6"/>
+      <circle cx="515.5" cy="0" r="6"/><circle cx="697" cy="0" r="6"/>
+      <circle cx="730" cy="0" r="6"/><circle cx="768.5" cy="0" r="6"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="830" fill="#f8fafc"/>
+  <text x="40" y="50" class="title">Flink 四种窗口对比</text>
+  <circle cx="618" cy="44" r="6" fill="#0f172a"/>
+  <text x="630" y="49" class="lbl">= 一条数据（四个例子用同一批数据）</text>
+
+  <g filter="url(#shadow)" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5">
+    <rect x="40" y="80" width="880" height="160" rx="16"/>
+    <rect x="40" y="256" width="880" height="190" rx="16"/>
+    <rect x="40" y="462" width="880" height="170" rx="16"/>
+    <rect x="40" y="648" width="880" height="166" rx="16"/>
+  </g>
+
+  <!-- ① Tumbling -->
+  <text x="60" y="110" class="h">① 滚动窗口 Tumbling<tspan dx="14" class="d">size = 4 分钟：窗口首尾相接、不重叠，每条数据只属于一个窗口</tspan></text>
+  <text x="60" y="149" class="lbl">窗口</text>
+  <text x="60" y="203" class="lbl">数据</text>
+  <g stroke="#cbd5e1" stroke-dasharray="3 3">
+    <line x1="400" y1="130" x2="400" y2="198"/><line x1="620" y1="130" x2="620" y2="198"/>
+    <line x1="840" y1="130" x2="840" y2="198"/>
+  </g>
+  <g stroke="#2563eb" stroke-width="1.5">
+    <rect x="181" y="130" width="218" height="28" rx="8" fill="#dbeafe"/>
+    <rect x="401" y="130" width="218" height="28" rx="8" fill="#bfdbfe"/>
+    <rect x="621" y="130" width="218" height="28" rx="8" fill="#dbeafe"/>
+  </g>
+  <g text-anchor="middle" class="bar">
+    <text x="290" y="149">[0, 4) · 4 条</text>
+    <text x="510" y="149">[4, 8) · 3 条</text>
+    <text x="730" y="149">[8, 12) · 3 条</text>
+  </g>
+  <use href="#axis" y="198"/>
+  <use href="#events" y="198"/>
+
+  <!-- ② Sliding -->
+  <text x="60" y="286" class="h">② 滑动窗口 Sliding<tspan dx="14" class="d">size = 4 分钟，slide = 2 分钟：窗口互相重叠，每条数据属于 size / slide = 2 个窗口</tspan></text>
+  <text x="60" y="342" class="lbl">窗口</text>
+  <text x="60" y="409" class="lbl">数据</text>
+  <g stroke="#2563eb" stroke-width="1.5">
+    <rect x="181" y="306" width="218" height="28" rx="8" fill="#dbeafe"/>
+    <rect x="401" y="306" width="218" height="28" rx="8" fill="#dbeafe"/>
+    <rect x="621" y="306" width="218" height="28" rx="8" fill="#dbeafe"/>
+  </g>
+  <g stroke="#d97706" stroke-width="1.5">
+    <rect x="291" y="340" width="218" height="28" rx="8" fill="#fef3c7"/>
+    <rect x="511" y="340" width="218" height="28" rx="8" fill="#fef3c7"/>
+  </g>
+  <g text-anchor="middle" class="bar">
+    <text x="290" y="325">[0, 4) · 4 条</text>
+    <text x="510" y="325">[4, 8) · 3 条</text>
+    <text x="730" y="325">[8, 12) · 3 条</text>
+    <text x="400" y="359">[2, 6) · 3 条</text>
+    <text x="620" y="359">[6, 10) · 2 条</text>
+  </g>
+  <use href="#axis" y="404"/>
+  <use href="#events" y="404"/>
+
+  <!-- ③ Session -->
+  <text x="60" y="492" class="h">③ 会话窗口 Session<tspan dx="14" class="d">gap = 2 分钟：超过 gap 没有新数据就关闭窗口，窗口长度不固定</tspan></text>
+  <text x="60" y="531" class="lbl">窗口</text>
+  <text x="60" y="605" class="lbl">数据</text>
+  <g stroke="#059669" stroke-width="1.5" fill="#d1fae5">
+    <rect x="207.5" y="512" width="225.5" height="28" rx="8"/>
+    <rect x="455" y="512" width="170.5" height="28" rx="8"/>
+    <rect x="697" y="512" width="181.5" height="28" rx="8"/>
+  </g>
+  <g text-anchor="middle" class="bar">
+    <text x="320" y="531">会话 1 · 4 条</text>
+    <text x="540" y="531">会话 2 · 3 条</text>
+    <text x="788" y="531">会话 3 · 3 条</text>
+  </g>
+  <g stroke="#059669" stroke-width="1.5">
+    <line x1="329" y1="574" x2="449" y2="574" marker-start="url(#dim)" marker-end="url(#dim)"/>
+    <line x1="521.5" y1="574" x2="691" y2="574" marker-start="url(#dim)" marker-end="url(#dim)"/>
+  </g>
+  <g text-anchor="middle" class="note">
+    <text x="389" y="566">空闲 2.4 分钟 &gt; gap</text>
+    <text x="606" y="566">空闲 3.3 分钟 &gt; gap</text>
+  </g>
+  <use href="#axis" y="600"/>
+  <use href="#events" y="600"/>
+
+  <!-- ④ Global -->
+  <text x="60" y="678" class="h">④ 全局窗口 Global<tspan dx="14" class="d">所有数据进同一个窗口，默认永不触发；本例 CountTrigger(3)：每 3 条触发一次</tspan></text>
+  <text x="60" y="725" class="lbl">窗口</text>
+  <text x="60" y="773" class="lbl">数据</text>
+  <rect x="180" y="706" width="715" height="28" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="600" y="725" text-anchor="middle" class="bar">GlobalWindow：同一个 key 的所有数据 → ∞</text>
+  <g stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3">
+    <line x1="279" y1="734" x2="279" y2="762"/>
+    <line x1="482.5" y1="734" x2="482.5" y2="762"/>
+    <line x1="730" y1="734" x2="730" y2="762"/>
+  </g>
+  <g fill="#dc2626">
+    <path d="M273,692 L285,692 L279,702 z"/>
+    <path d="M476.5,692 L488.5,692 L482.5,702 z"/>
+    <path d="M724,692 L736,692 L730,702 z"/>
+  </g>
+  <g class="trig">
+    <text x="290" y="701">触发 ①</text>
+    <text x="493.5" y="701">触发 ②</text>
+    <text x="741" y="701">触发 ③</text>
+  </g>
+  <use href="#axis" y="768"/>
+  <use href="#events" y="768"/>
+</svg>
