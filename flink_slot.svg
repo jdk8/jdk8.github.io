@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 820" width="960" height="820" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <style>
+      .title { font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .section { font-size: 15px; font-weight: 600; fill: #334155; }
+      .name { font-size: 17px; font-weight: 600; fill: #0f172a; }
+      .meta { font-size: 13px; fill: #475569; }
+      .pill { font-size: 14px; font-weight: 500; fill: #0f172a; }
+      .badge { font-size: 12px; font-weight: 600; }
+      .tm { font-size: 15px; font-weight: 700; fill: #1e293b; }
+      .rule { font-size: 14px; fill: #334155; }
+      .g1 { fill: #b45309; }
+      .g2 { fill: #1d4ed8; }
+    </style>
+  </defs>
+
+  <rect width="960" height="820" fill="#f8fafc"/>
+
+  <!-- Title & legend -->
+  <text x="40" y="48" class="title">Flink SubTask 与 Slot 分配</text>
+  <rect x="640" y="32" width="14" height="14" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="662" y="44" class="meta">slotGroup = 2</text>
+  <rect x="780" y="32" width="14" height="14" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="802" y="44" class="meta">slotGroup = 1</text>
+
+  <!-- ① Logical graph -->
+  <text x="40" y="92" class="section">① 逻辑图：每个算子指定并行度和 slotGroup</text>
+
+  <g filter="url(#shadow)">
+    <rect x="125" y="110" width="170" height="72" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+    <rect x="395" y="110" width="170" height="72" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <rect x="665" y="110" width="170" height="72" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  </g>
+  <text x="210" y="140" text-anchor="middle" class="name">source</text>
+  <text x="210" y="164" text-anchor="middle" class="meta">并行度 = 3</text>
+  <text x="480" y="140" text-anchor="middle" class="name">filter</text>
+  <text x="480" y="164" text-anchor="middle" class="meta">并行度 = 3</text>
+  <text x="750" y="140" text-anchor="middle" class="name">sink</text>
+  <text x="750" y="164" text-anchor="middle" class="meta">并行度 = 2</text>
+
+  <line x1="297" y1="146" x2="391" y2="146" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="567" y1="146" x2="661" y2="146" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ② SubTasks -->
+  <text x="40" y="226" class="section">② 按并行度拆分成 SubTask</text>
+
+  <g stroke-width="1.5">
+    <rect x="135" y="244" width="150" height="30" rx="15" fill="#eff6ff" stroke="#2563eb"/>
+    <rect x="135" y="282" width="150" height="30" rx="15" fill="#eff6ff" stroke="#2563eb"/>
+    <rect x="135" y="320" width="150" height="30" rx="15" fill="#eff6ff" stroke="#2563eb"/>
+    <rect x="405" y="244" width="150" height="30" rx="15" fill="#fffbeb" stroke="#d97706"/>
+    <rect x="405" y="282" width="150" height="30" rx="15" fill="#fffbeb" stroke="#d97706"/>
+    <rect x="405" y="320" width="150" height="30" rx="15" fill="#fffbeb" stroke="#d97706"/>
+    <rect x="675" y="244" width="150" height="30" rx="15" fill="#eff6ff" stroke="#2563eb"/>
+    <rect x="675" y="282" width="150" height="30" rx="15" fill="#eff6ff" stroke="#2563eb"/>
+  </g>
+  <g text-anchor="middle" class="pill">
+    <text x="210" y="264">source-1</text>
+    <text x="210" y="302">source-2</text>
+    <text x="210" y="340">source-3</text>
+    <text x="480" y="264">filter-1</text>
+    <text x="480" y="302">filter-2</text>
+    <text x="480" y="340">filter-3</text>
+    <text x="750" y="264">sink-1</text>
+    <text x="750" y="302">sink-2</text>
+  </g>
+
+  <!-- ③ Slots -->
+  <text x="40" y="396" class="section">③ 分配到 TaskManager 的 Slot（共需 6 个 Slot）</text>
+
+  <g filter="url(#shadow)">
+    <rect x="40" y="412" width="430" height="200" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <rect x="490" y="412" width="430" height="200" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  </g>
+  <text x="58" y="438" class="tm">TaskManager-1</text>
+  <text x="508" y="438" class="tm">TaskManager-2</text>
+
+  <!-- TM1 slots: group 2 -->
+  <g fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="5 3">
+    <rect x="56" y="452" width="126" height="144" rx="10"/>
+    <rect x="194" y="452" width="126" height="144" rx="10"/>
+    <rect x="332" y="452" width="126" height="144" rx="10"/>
+  </g>
+  <!-- TM2 slots: group 1 -->
+  <g fill="#fffbeb" stroke="#d97706" stroke-width="1.5" stroke-dasharray="5 3">
+    <rect x="506" y="452" width="126" height="144" rx="10"/>
+    <rect x="644" y="452" width="126" height="144" rx="10"/>
+    <rect x="782" y="452" width="126" height="144" rx="10"/>
+  </g>
+
+  <g text-anchor="middle">
+    <text x="119" y="474" class="meta">Slot 1</text>
+    <text x="257" y="474" class="meta">Slot 2</text>
+    <text x="395" y="474" class="meta">Slot 3</text>
+    <text x="569" y="474" class="meta">Slot 1</text>
+    <text x="707" y="474" class="meta">Slot 2</text>
+    <text x="845" y="474" class="meta">Slot 3</text>
+    <text x="119" y="492" class="badge g2">slotGroup=2</text>
+    <text x="257" y="492" class="badge g2">slotGroup=2</text>
+    <text x="395" y="492" class="badge g2">slotGroup=2</text>
+    <text x="569" y="492" class="badge g1">slotGroup=1</text>
+    <text x="707" y="492" class="badge g1">slotGroup=1</text>
+    <text x="845" y="492" class="badge g1">slotGroup=1</text>
+  </g>
+
+  <g stroke-width="1.5">
+    <rect x="66" y="506" width="106" height="30" rx="15" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="66" y="546" width="106" height="30" rx="15" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="204" y="506" width="106" height="30" rx="15" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="204" y="546" width="106" height="30" rx="15" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="342" y="506" width="106" height="30" rx="15" fill="#dbeafe" stroke="#2563eb"/>
+    <rect x="516" y="506" width="106" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
+    <rect x="654" y="506" width="106" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
+    <rect x="792" y="506" width="106" height="30" rx="15" fill="#fef3c7" stroke="#d97706"/>
+  </g>
+  <g text-anchor="middle" class="pill">
+    <text x="119" y="526">source-1</text>
+    <text x="119" y="566">sink-1</text>
+    <text x="257" y="526">source-2</text>
+    <text x="257" y="566">sink-2</text>
+    <text x="395" y="526">source-3</text>
+    <text x="569" y="526">filter-1</text>
+    <text x="707" y="526">filter-2</text>
+    <text x="845" y="526">filter-3</text>
+  </g>
+
+  <!-- Rules -->
+  <rect x="40" y="636" width="880" height="160" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="666" class="section">SubTask 分配到 Slot 的原则</text>
+  <text x="64" y="696" class="rule">1. 同一个 Task 按并行度拆分出来的 SubTask，不会分配到同一个 Slot</text>
+  <text x="64" y="722" class="rule">2. 同一个 Slot 只能分配给一个 slotGroup</text>
+  <text x="64" y="748" class="rule">3. 不同 Task 的 SubTask，如果 slotGroup 相同，可以共享同一个 Slot（如 source-1 + sink-1）</text>
+  <text x="64" y="780" class="rule" font-weight="600" fill="#0f172a">所需 Slot 数 = Σ 各 slotGroup 的最大并行度 = 3（group2）+ 3（group1）= 6</text>
+</svg>

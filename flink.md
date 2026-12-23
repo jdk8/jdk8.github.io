@@ -10,7 +10,7 @@ Flink集群由JobManager和TaskManager组成：
 
 **SubTask与Slot分配**
 
-![Flink Slot分配](flink_slot.jpeg)
+![Flink Slot分配](flink_slot.svg)
 
 每个Task按照并行度拆分成多个SubTask，SubTask分配到Slot的原则：
 * 同一个Task按照并行度拆分出来的SubTask，不会分配到同一个Slot。
