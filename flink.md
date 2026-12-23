@@ -8,6 +8,17 @@ Flink集群由JobManager和TaskManager组成：
 
 作业提交后，代码被转换为 StreamGraph → JobGraph（算子链合并）→ ExecutionGraph（按并行度展开）→ 物理执行图。
 
+**SubTask与Slot分配**
+
+![Flink Slot分配](flink_slot.jpeg)
+
+每个Task按照并行度拆分成多个SubTask，SubTask分配到Slot的原则：
+* 同一个Task按照并行度拆分出来的SubTask，不会分配到同一个Slot。
+* 同一个Slot只能分配给一个SlotSharingGroup。
+* 不同Task的SubTask，如果SlotSharingGroup相同，可以分配到同一个Slot。
+
+所以一个作业需要的Slot数量 = 各SlotSharingGroup中最大并行度之和。上图中group1最大并行度为3，group2最大并行度为3，共需要6个Slot。
+
 **算子链（Operator Chain）**：并行度相同、one-to-one连接的算子会被合并到同一个Task中执行，减少线程切换和序列化开销。
 
 ## 时间语义与Watermark
