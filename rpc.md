@@ -8,9 +8,9 @@ TCP四次挥手：
 
 * 主动关闭方FIN
 * 被动关闭方ACK
-* 被动关闭方进入close wait
+* 被动关闭方进入**close wait**
 * 被动关闭方FIN
-* 主动关闭方ACK，同时进入time wait状态。
+* 主动关闭方ACK，同时进入**time wait**状态。
 
 CLOSE_WAIT过多原因：被动关闭方没有主动关闭连接。
 
@@ -25,6 +25,10 @@ Keep-Alive:
 ```
 
 如果http客户端使用连接池，可能会报connection reset的error，因为服务端会将连接关闭，而客户端继续向服务端发请求。
+
+**粘包/拆包**
+
+TCP是字节流，不保留消息边界，多条消息可能被一次读到（粘包），一条消息也可能分多次读到（拆包）。需要在应用层定义消息边界：固定长度、分隔符、长度前缀（最常用），对应Netty的FixedLengthFrameDecoder、DelimiterBasedFrameDecoder、LengthFieldBasedFrameDecoder。
 
 **NIO**
 
@@ -438,3 +442,23 @@ proto文件，用protoc生成java或者CPP的文件，版本要一致，不然�
 ## 6.1 浏览器缓存
 https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control
 默认的Cache Control是private
+
+# 7. WebSocket
+
+WebSocket（RFC 6455）是基于TCP的全双工应用层协议，连接建立后服务端可以主动推送消息，常用于行情推送、聊天等实时场景。HTTP是请求-响应模式，服务端不能主动推送。
+
+**握手**：通过HTTP Upgrade升级协议，服务端返回`101 Switching Protocols`，之后连接改用WebSocket帧通信。地址为`ws://`或`wss://`（TLS）。
+
+```http
+GET /ws HTTP/1.1
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Sec-WebSocket-Version: 13
+```
+
+**数据帧**：帧头2~14字节，包含FIN（是否最后一帧）、Opcode（0x1文本、0x2二进制、0x8关闭、0x9 Ping、0xA Pong）、Mask（客户端发出的帧必须掩码）、Payload length（带长度，不存在粘包问题）。
+
+**心跳**：协议定义了Ping/Pong控制帧，收到Ping要回Pong，但发送间隔和超时由实现决定。浏览器JS无法主动发Ping，所以也常在应用层用文本消息`ping`/`pong`做心跳。
+
+**消息内容**：WebSocket不规定消息格式，订阅、推送的格式由业务自己定义（通常是JSON）。
